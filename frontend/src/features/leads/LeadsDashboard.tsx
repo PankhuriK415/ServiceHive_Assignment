@@ -240,7 +240,6 @@ export const LeadsDashboard: React.FC = () => {
           onAddLead={handleAddLead}
           onExportCSV={handleExportCSV}
           exporting={csvExporting}
-          userRole={user?.role}
         />
 
         {/* 3. Paginated Data grid */}

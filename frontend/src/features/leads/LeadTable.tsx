@@ -1,6 +1,6 @@
 import React from 'react';
 import { ILead, IPagination, UserRole } from '../../types';
-import { Edit2, Trash2, Calendar, User, Eye, UserMinus, ShieldAlert } from 'lucide-react';
+import { Edit2, Trash2, Calendar, Eye, UserMinus } from 'lucide-react';
 
 interface LeadTableProps {
   leads: ILead[];
