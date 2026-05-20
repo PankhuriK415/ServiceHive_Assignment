@@ -1,0 +1,364 @@
+{
+  "info": {
+    "_postman_id": "b18b456e-826d-4952-ba64-77a83dca01aa",
+    "name": "Smart Leads Dashboard API",
+    "description": "Production-grade MERN REST API documentation for the Smart Leads Dashboard system. Includes JWT security headers and role parameters.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Authentication",
+      "item": [
+        {
+          "name": "Register User",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Sarah Jenkins\",\n  \"email\": \"sarah@company.com\",\n  \"password\": \"secured12345\",\n  \"role\": \"Admin\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/auth/register",
+              "host": ["{{base_url}}"],
+              "path": ["auth", "register"]
+            },
+            "description": "Creates a new user profile inside the database. Roles permitted: Admin | Sales."
+          }
+        },
+        {
+          "name": "Login User",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"sarah@company.com\",\n  \"password\": \"secured12345\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/auth/login",
+              "host": ["{{base_url}}"],
+              "path": ["auth", "login"]
+            },
+            "description": "Verifies password credentials and issues a cryptographic JWT authorization token."
+          }
+        },
+        {
+          "name": "Get Current Session",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{jwt_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/auth/me",
+              "host": ["{{base_url}}"],
+              "path": ["auth", "me"]
+            },
+            "description": "Returns the active authenticated user's profile details. Requires Bearer Token."
+          }
+        },
+        {
+          "name": "List Organization Users",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{jwt_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/auth/users",
+              "host": ["{{base_url}}"],
+              "path": ["auth", "users"]
+            },
+            "description": "Lists all sales and administrator user nodes for team assignments."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Leads",
+      "item": [
+        {
+          "name": "Create Lead",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{jwt_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Alice Henderson\",\n  \"email\": \"alice@gmail.com\",\n  \"status\": \"New\",\n  \"source\": \"Website\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/leads",
+              "host": ["{{base_url}}"],
+              "path": ["leads"]
+            },
+            "description": "Registers a new customer lead in the sales CRM pipeline. CreatedBy is automatically injected."
+          }
+        },
+        {
+          "name": "List & Filter Leads",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{jwt_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/leads?search=Alice&status=New&source=Website&sortBy=latest&page=1&limit=10",
+              "host": ["{{base_url}}"],
+              "path": ["leads"],
+              "query": [
+                {
+                  "key": "search",
+                  "value": "Alice",
+                  "description": "Regex matched search query on name or email"
+                },
+                {
+                  "key": "status",
+                  "value": "New",
+                  "description": "Filter: New | Contacted | Qualified | Lost"
+                },
+                {
+                  "key": "source",
+                  "value": "Website",
+                  "description": "Filter: Website | Instagram | Referral"
+                },
+                {
+                  "key": "sortBy",
+                  "value": "latest",
+                  "description": "Sort order: latest | oldest"
+                },
+                {
+                  "key": "page",
+                  "value": "1",
+                  "description": "Paginated page offset count (minimum: 1)"
+                },
+                {
+                  "key": "limit",
+                  "value": "10",
+                  "description": "Records list page capacity limit (default: 10)"
+                }
+              ]
+            },
+            "description": "Lists leads dynamically filtered and paginated. Skipped records are computed on the-fly."
+          }
+        },
+        {
+          "name": "Retrieve Analytics Stats",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{jwt_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/leads/stats",
+              "host": ["{{base_url}}"],
+              "path": ["leads", "stats"]
+            },
+            "description": "Aggregates pipeline counts by statuses and marketing sources."
+          }
+        },
+        {
+          "name": "Export Filtered Leads (CSV)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{jwt_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/leads/export?search=&status=&source=&sortBy=latest",
+              "host": ["{{base_url}}"],
+              "path": ["leads", "export"],
+              "query": [
+                {
+                  "key": "search",
+                  "value": ""
+                },
+                {
+                  "key": "status",
+                  "value": ""
+                },
+                {
+                  "key": "source",
+                  "value": ""
+                },
+                {
+                  "key": "sortBy",
+                  "value": "latest"
+                }
+              ]
+            },
+            "description": "Streams a custom built CSV attachment including matching query leads."
+          }
+        },
+        {
+          "name": "View Single Lead",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{jwt_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/leads/6618df2c5d19ba59800045f2",
+              "host": ["{{base_url}}"],
+              "path": ["leads", "6618df2c5d19ba59800045f2"]
+            },
+            "description": "Looks up details on a single lead. Returns 404 if missing."
+          }
+        },
+        {
+          "name": "Update Lead",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{jwt_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"Qualified\",\n  \"assignedTo\": \"6618df0a5d19ba59800045e0\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/leads/6618df2c5d19ba59800045f2",
+              "host": ["{{base_url}}"],
+              "path": ["leads", "6618df2c5d19ba59800045f2"]
+            },
+            "description": "Updates selected fields on a lead. Permitted to Admin and Sales roles."
+          }
+        },
+        {
+          "name": "Delete Lead",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{jwt_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "DELETE",
+            "url": {
+              "raw": "{{base_url}}/leads/6618df2c5d19ba59800045f2",
+              "host": ["{{base_url}}"],
+              "path": ["leads", "6618df2c5d19ba59800045f2"]
+            },
+            "description": "Removes a lead completely from the system database. LOCKED via RBAC to Admin users only. Sales users will receive a 403 Forbidden error."
+          }
+        }
+      ]
+    }
+  ],
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          ""
+        ]
+      }
+    },
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          ""
+        ]
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:5000/api",
+      "type": "string"
+    },
+    {
+      "key": "jwt_token",
+      "value": "YOUR_JWT_ACCESS_TOKEN_HERE",
+      "type": "string"
+    }
+  ]
+}
