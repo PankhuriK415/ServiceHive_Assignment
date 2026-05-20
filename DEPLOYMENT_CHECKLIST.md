@@ -308,7 +308,22 @@ sudo certbot --nginx -d your-domain.com
 
 ### Common Issues
 
-**Issue: MongoDB Connection Failed**
+**Issue: MongoDB Connection Failed (ECONNREFUSED 127.0.0.1:27017)**
+- **Root Cause**: Application is trying to connect to local MongoDB instead of MongoDB Atlas
+- **Solution**: You MUST use MongoDB Atlas for cloud deployment (Render, Railway, Vercel)
+- **Steps**:
+  1. Create MongoDB Atlas account: https://www.mongodb.com/cloud/atlas
+  2. Create a new cluster (M0 free tier)
+  3. Create database user with username and password
+  4. Whitelist IP addresses (0.0.0.0/0 for development)
+  5. Get connection string from: Connect > Connect your application
+  6. Update `MONGODB_URI` environment variable in Render/Railway:
+     ```
+     MONGODB_URI=mongodb+srv://<username>:<password>@cluster.mongodb.net/smart-leads?retryWrites=true&w=majority
+     ```
+  7. Redeploy the application
+
+**Issue: MongoDB Connection Failed (General)**
 - Check MONGODB_URI is correct
 - Verify IP whitelist in MongoDB Atlas
 - Check network connectivity

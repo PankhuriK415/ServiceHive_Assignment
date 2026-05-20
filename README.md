@@ -177,9 +177,21 @@ All endpoints are fully documented in the attached **`postman_collection.json`**
 
 ## 🚀 9. DEPLOYMENT GUIDE
 
+### ⚠️ CRITICAL: MongoDB Atlas Required for Cloud Deployment
+
+**IMPORTANT**: For cloud deployment (Render, Railway, Vercel), you **MUST** use MongoDB Atlas. Local MongoDB (`127.0.0.1:27017`) will NOT work on cloud platforms.
+
+**Quick MongoDB Atlas Setup**:
+1. Create free account: https://www.mongodb.com/cloud/atlas
+2. Create cluster (M0 free tier)
+3. Create database user with username/password
+4. Whitelist IP: `0.0.0.0/0` (for development)
+5. Get connection string: Connect > Connect your application
+6. Use format: `mongodb+srv://<username>:<password>@cluster.mongodb.net/smart-leads?retryWrites=true&w=majority`
+
 ### Prerequisites for Deployment
-- Docker and Docker Compose installed
-- MongoDB Atlas account (for cloud deployment) OR local MongoDB instance
+- Docker and Docker Compose installed (for Docker deployment)
+- MongoDB Atlas account (REQUIRED for cloud deployment)
 - Domain name (optional, for production)
 
 ### Option 1: Docker Deployment (Recommended)
