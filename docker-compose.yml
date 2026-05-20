@@ -1,0 +1,64 @@
+version: '3.8'
+
+services:
+  # ==========================================
+  # Database Service (MongoDB Core)
+  # ==========================================
+  mongodb:
+    image: mongo:6.0-alpine
+    container_name: smartleads-database
+    restart: always
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongodb_data:/data/db
+    networks:
+      - smartleads-network
+
+  # ==========================================
+  # API Service (Express TypeScript Server)
+  # ==========================================
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: smartleads-api-server
+    restart: always
+    ports:
+      - "5000:5000"
+    environment:
+      - PORT=5000
+      - MONGODB_URI=mongodb://mongodb:27017/smart-leads
+      - JWT_SECRET=super_secret_jwt_sign_key_smart_leads_dashboard_2026
+      - JWT_EXPIRES_IN=1d
+      - NODE_ENV=production
+    depends_on:
+      - mongodb
+    networks:
+      - smartleads-network
+
+  # ==========================================
+  # Web Service (Vite React Client + Nginx Proxy)
+  # ==========================================
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: smartleads-web-client
+    restart: always
+    ports:
+      - "80:80"
+    depends_on:
+      - backend
+    networks:
+      - smartleads-network
+
+# Docker network for internal DNS and isolation
+networks:
+  smartleads-network:
+    driver: bridge
+
+# Persistent Docker volumes for DB persistence
+volumes:
+  mongodb_data:
+    driver: local
